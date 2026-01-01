@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>大楼维护管理系统</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Microsoft JhengHei', '微软正黑体', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* 登录界面 */
+    .login-screen {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 80vh;
+    }
+
+    .login-box {
+      background: white;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .login-box h2 {
+      color: #667eea;
+      margin-bottom: 30px;
+      font-size: 28px;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      margin-bottom: 20px;
+    }
+
+    .login-box input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 15px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .login-btn:hover {
+      background: #5568d3;
+    }
+
+    /* 主界面 */
+    .main-screen {
+      display: none;
+    }
+
+    .header {
+      background: white;
+      padding: 20px 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      color: #333;
+      font-size: 28px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .user-name {
+      color: #667eea;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .logout-btn {
+      background: #f44336;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    /* 主要标签页 */
+    .main-tabs {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    .main-tab-buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    .main-tab-btn {
+      background: none;
+      border: none;
+      padding: 15px 30px;
+      font-size: 18px;
+      cursor: pointer;
+      color: #666;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+
+    .main-tab-btn.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+      font-weight: bold;
+    }
+
+    .main-tab-content {
+      display: none;
+    }
+
+    .main-tab-content.active {
+      display: block;
+    }
+
+    /* 输入表单 */
+    .input-form {
+      background: #f9f9f9;
+      padding: 30px;
+      border-radius: 10px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: bold;
+    }
+
+    .form-group select,
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 5px;
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    .form-group select:focus,
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .form-group textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .form-group .required {
+      color: #f44336;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 15px;
+      background: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin-top: 20px;
+    }
+
+    .submit-btn:hover {
+      background: #45a049;
+    }
+
+    .submit-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    /* 查看界面（使用原有样式）*/
+    .view-section {
+      /* 这里会包含原有的查看界面代码 */
+    }
+
+    /* 消息提示 */
+    .message {
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .message.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .message.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    /* 加载动画 */
+    .loading {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* 检修指南样式 */
+    .guide-section {
+      padding: 20px;
+    }
+
+    .guide-intro {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      border-radius: 10px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .guide-intro h2 {
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+
+    .guide-intro p {
+      font-size: 16px;
+      opacity: 0.9;
+    }
+
+    .frequency-section {
+      margin-bottom: 30px;
+    }
+
+    .frequency-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+    }
+
+    .frequency-header h3 {
+      margin: 0;
+      color: #333;
+      font-size: 22px;
+    }
+
+    .frequency-badge {
+      background: #667eea;
+      color: white;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .check-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .check-card {
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 20px;
+      transition: all 0.3s;
+    }
+
+    .check-card:hover {
+      border-color: #667eea;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .check-card.critical {
+      border-color: #ff5722;
+      background: #fff3f0;
+    }
+
+    .check-card.critical .card-header {
+      color: #ff5722;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-weight: bold;
+      font-size: 18px;
+      color: #333;
+    }
+
+    .card-icon {
+      font-size: 24px;
+    }
+
+    .card-items {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .card-items li {
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+      color: #666;
+    }
+
+    .card-items li:last-child {
+      border-bottom: none;
+    }
+
+    .card-items li:before {
+      content: "✓ ";
+      color: #4caf50;
+      font-weight: bold;
+      margin-right: 8px;
+    }
+
+    .warning-box {
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .warning-box h4 {
+      color: #856404;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .warning-box ul {
+      margin: 10px 0;
+      padding-left: 20px;
+      color: #856404;
+    }
+
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .main-tab-buttons {
+        flex-direction: column;
+      }
+
+      .main-tab-btn {
+        width: 100%;
+        text-align: left;
+      }
+
+      .input-form {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 登录界面 -->
+    <div class="login-screen" id="loginScreen">
+      <div class="login-box">
+        <h2>🏢 大楼维护管理系统</h2>
+        <p style="margin-bottom: 20px; color: #666;">请输入您的姓名以继续</p>
+        <input
+          type="text"
+          id="userNameInput"
+          placeholder="请输入您的姓名"
+          autocomplete="name"
+        >
+        <button class="login-btn" onclick="login()">登入</button>
+      </div>
+    </div>
+
+    <!-- 主界面 -->
+    <div class="main-screen" id="mainScreen">
+      <!-- 标题栏 -->
+      <div class="header">
+        <h1>🏢 大楼维护管理系统 <small style="color: #999; font-size: 14px;">v3.2</small></h1>
+        <div class="user-info">
+          <span class="user-name" id="displayUserName"></span>
+          <button class="logout-btn" onclick="logout()">登出</button>
+        </div>
+      </div>
+
+      <!-- 主标签页 -->
+      <div class="main-tabs">
+        <div class="main-tab-buttons">
+          <button class="main-tab-btn active" onclick="switchMainTab('input')">
+            ✏️ 新增记录
+          </button>
+          <button class="main-tab-btn" onclick="switchMainTab('guide')">
+            📋 检修指南
+          </button>
+          <button class="main-tab-btn" onclick="switchMainTab('view')">
+            📊 查看记录
+          </button>
+        </div>
+
+        <!-- 新增记录标签 -->
+        <div class="main-tab-content active" id="input-content">
+          <div id="message" class="message"></div>
+
+          <!-- 选择记录类型 -->
+          <div style="text-align: center; margin-bottom: 30px;">
+            <button
+              class="main-tab-btn active"
+              id="routineBtn"
+              onclick="switchFormType('routine')"
+              style="display: inline-block;"
+            >
+              📋 例行检点
+            </button>
+            <button
+              class="main-tab-btn"
+              id="gardenBtn"
+              onclick="switchFormType('garden')"
+              style="display: inline-block;"
+            >
+              🌿 植栽维护
+            </button>
+          </div>
+
+          <!-- 例行检点表单 -->
+          <div id="routineForm" class="input-form">
+            <h3 style="margin-bottom: 20px; color: #667eea;">📋 例行检点表</h3>
+
+            <div class="form-group">
+              <label>检查区域 <span class="required">*</span></label>
+              <select id="routine_area" required>
+                <option value="">请选择区域</option>
+                <option value="B1工厂">B1工厂</option>
+                <option value="2F工厂">2F工厂</option>
+                <option value="1F自动仓储">1F自动仓储</option>
+                <option value="B2停车场">B2停车场</option>
+                <option value="3F研发单位">3F研发单位</option>
+                <option value="4F营业单位">4F营业单位</option>
+                <option value="5F后勤单位">5F后勤单位</option>
+                <option value="6F公共设施">6F公共设施</option>
+                <option value="1F外部庭园">1F外部庭园</option>
+                <option value="6F空中花园">6F空中花园</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>检查项目 <span class="required">*</span></label>
+              <select id="routine_checkItem" required onchange="handleCheckItemChange()">
+                <option value="">请选择检查项目</option>
+                <option value="消防设备检查">消防设备检查</option>
+                <option value="空调系统检查">空调系统检查</option>
+                <option value="电力系统检查">电力系统检查</option>
+                <option value="防水层检查">防水层检查</option>
+                <option value="排水系统检查">排水系统检查</option>
+                <option value="灌溉系统检查">灌溉系统检查</option>
+                <option value="电梯设备检查">电梯设备检查</option>
+                <option value="照明系统检查">照明系统检查</option>
+                <option value="门窗检查">门窗检查</option>
+                <option value="结构安全检查">结构安全检查</option>
+                <option value="停车场设施检查">停车场设施检查</option>
+                <option value="自动仓储设备检查">自动仓储设备检查</option>
+                <option value="植栽健康检查">植栽健康检查</option>
+                <option value="树木支架检查">树木支架检查</option>
+                <option value="自订">自订</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="customCheckItemGroup" style="display: none;">
+              <label>自订检查项目 <span class="required">*</span></label>
+              <input type="text" id="routine_customCheckItem" placeholder="请输入自订的检查项目">
+            </div>
+
+            <div class="form-group">
+              <label>检查结果 <span class="required">*</span></label>
+              <select id="routine_result" required>
+                <option value="">请选择结果</option>
+                <option value="正常">正常</option>
+                <option value="异常">异常</option>
+                <option value="需追踪">需追踪</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>异常描述</label>
+              <textarea id="routine_description" placeholder="如有异常，请详细说明"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>照片连结</label>
+              <input type="url" id="routine_photoLink" placeholder="请先上传至 Google Drive，再贴上分享连结">
+            </div>
+
+            <button class="submit-btn" onclick="submitRoutineInspection()">
+              ✓ 提交例行检点
+            </button>
+          </div>
+
+          <!-- 植栽维护表单 -->
+          <div id="gardenForm" class="input-form" style="display: none;">
+            <h3 style="margin-bottom: 20px; color: #0f9d58;">🌿 植栽维护表</h3>
+
+            <div class="form-group">
+              <label>维护区域 <span class="required">*</span></label>
+              <select id="garden_area" required>
+                <option value="">请选择区域</option>
+                <option value="1F外部庭园">1F外部庭园</option>
+                <option value="6F空中花园">6F空中花园</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>维护类型 <span class="required">*</span></label>
+              <select id="garden_type" required>
+                <option value="">请选择类型</option>
+                <option value="例行维护">例行维护</option>
+                <option value="季节性维护">季节性维护</option>
+                <option value="紧急处理">紧急处理</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>排水口状态 <span class="required">*</span></label>
+              <select id="garden_drainage" required>
+                <option value="">请选择</option>
+                <option value="畅通">畅通</option>
+                <option value="部分堵塞">部分堵塞</option>
+                <option value="严重堵塞">严重堵塞</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>防水层状况 <span class="required">*</span></label>
+              <select id="garden_waterproof" required>
+                <option value="">请选择</option>
+                <option value="良好">良好</option>
+                <option value="轻微裂缝">轻微裂缝</option>
+                <option value="严重龟裂">严重龟裂</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>灌溉系统 <span class="required">*</span></label>
+              <select id="garden_irrigation" required>
+                <option value="">请选择</option>
+                <option value="正常">正常</option>
+                <option value="部分故障">部分故障</option>
+                <option value="完全故障">完全故障</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>植栽健康度 <span class="required">*</span></label>
+              <select id="garden_health" required>
+                <option value="">请选择</option>
+                <option value="健康">健康</option>
+                <option value="需照护">需照护</option>
+                <option value="需更换">需更换</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>树木支架 <span class="required">*</span></label>
+              <select id="garden_support" required>
+                <option value="">请选择</option>
+                <option value="稳固">稳固</option>
+                <option value="松动">松动</option>
+                <option value="缺失">缺失</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>照片连结</label>
+              <input type="url" id="garden_photoLink" placeholder="请先上传至 Google Drive，再贴上分享连结">
+            </div>
+
+            <button class="submit-btn" onclick="submitGardenMaintenance()">
+              ✓ 提交植栽维护
+            </button>
+          </div>
+        </div>
+
+        <!-- 检修指南标签 -->
+        <div class="main-tab-content" id="guide-content">
+          <div class="guide-section">
+            <div class="guide-intro">
+              <h2>🏢 大楼定期检修指南</h2>
+              <p>25年建筑物维护检查清单 - 确保建筑物安全与功能正常</p>
+            </div>
+
+            <!-- 每日检查 -->
+            <div class="frequency-section">
+              <div class="frequency-header">
+                <h3>📅 每日检查</h3>
+                <span class="frequency-badge">Daily</span>
+              </div>
+              <div class="check-cards">
+                <div class="check-card critical">
+                  <div class="card-header">
+                    <span class="card-icon">🌿</span>
+                    <span>6F空中花园（重点）</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>排水口通畅度目视检查</li>
+                    <li>防水层表面状况巡视</li>
+                    <li>植栽灌溉系统运作</li>
+                    <li>雨后积水情况检查</li>
+                  </ul>
+                </div>
+
+                <div class="check-card">
+                  <div class="card-header">
+                    <span class="card-icon">🔥</span>
+                    <span>消防安全</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>消防通道畅通</li>
+                    <li>紧急出口指示灯</li>
+                    <li>灭火器位置确认</li>
+                  </ul>
+                </div>
+
+                <div class="check-card">
+                  <div class="card-header">
+                    <span class="card-icon">🚗</span>
+                    <span>B2停车场</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>照明系统运作</li>
+                    <li>排水沟清洁</li>
+                    <li>车道标线清晰度</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- 每周检查 -->
+            <div class="frequency-section">
+              <div class="frequency-header">
+                <h3>📆 每周检查</h3>
+                <span class="frequency-badge">Weekly</span>
+              </div>
+              <div class="check-cards">
+                <div class="check-card critical">
+                  <div class="card-header">
+                    <span class="card-icon">💧</span>
+                    <span>防水重点区域</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>6F空中花园防水层裂缝</li>
+                    <li>1F外部庭园排水系统</li>
+                    <li>屋顶排水沟清理</li>
+                    <li>外墙渗水痕迹检查</li>
+                  </ul>
+                </div>
+
+                <div class="check-card">
+                  <div class="card-header">
+                    <span class="card-icon">❄️</span>
+                    <span>空调系统</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>各楼层空调运转状况</li>
+                    <li>冷却水塔水质检查</li>
+                    <li>空调滤网清洁</li>
+                    <li>冷媒管路漏水检查</li>
+                  </ul>
+                </div>
+
+                <div class="check-card">
+                  <div class="card-header">
+                    <span class="card-icon">⚡</span>
+                    <span>电力系统</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>配电盘温度检查</li>
+                    <li>UPS系统运作</li>
+                    <li>紧急发电机测试</li>
+                  </ul>
+                </div>
+
+                <div class="check-card">
+                  <div class="card-header">
+                    <span class="card-icon">🏭</span>
+                    <span>工厂区域</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>B1工厂通风系统</li>
+                    <li>2F工厂设备安全</li>
+                    <li>1F自动仓储运作</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- 每月检查 -->
+            <div class="frequency-section">
+              <div class="frequency-header">
+                <h3>📋 每月检查</h3>
+                <span class="frequency-badge">Monthly</span>
+              </div>
+              <div class="check-cards">
+                <div class="check-card critical">
+                  <div class="card-header">
+                    <span class="card-icon">🌳</span>
+                    <span>植栽系统全面检查</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>6F空中花园植栽健康度</li>
+                    <li>树木支架稳固性检查</li>
+                    <li>自动灌溉系统功能测试</li>
+                    <li>植栽根系侵入防水层检查</li>
+                    <li>排水层蓄水功能测试</li>
+                  </ul>
+                </div>
+
+                <div class="check-card">
+                  <div class="card-header">
+                    <span class="card-icon">🛗</span>
+                    <span>电梯系统</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>电梯运行平稳度</li>
+                    <li>紧急铃响应测试</li>
+                    <li>门开关感应器</li>
+                    <li>轿厢照明与通风</li>
+                  </ul>
+                </div>
+
+                <div class="check-card">
+                  <div class="card-header">
+                    <span class="card-icon">🪟</span>
+                    <span>门窗检查</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>外窗密封条老化</li>
+                    <li>玻璃裂缝检查</li>
+                    <li>防火门闭门器</li>
+                    <li>自动门感应器</li>
+                  </ul>
+                </div>
+
+                <div class="check-card">
+                  <div class="card-header">
+                    <span class="card-icon">💡</span>
+                    <span>照明系统</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>公共区域照明</li>
+                    <li>楼梯间照明</li>
+                    <li>停车场照明</li>
+                    <li>紧急照明测试</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- 每季检查 -->
+            <div class="frequency-section">
+              <div class="frequency-header">
+                <h3>📊 每季检查</h3>
+                <span class="frequency-badge">Quarterly</span>
+              </div>
+              <div class="check-cards">
+                <div class="check-card critical">
+                  <div class="card-header">
+                    <span class="card-icon">🌊</span>
+                    <span>防水系统深度检查</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>6F防水层完整性测试</li>
+                    <li>防水接缝处理检查</li>
+                    <li>排水管线高压清洗</li>
+                    <li>落水头功能测试</li>
+                    <li>地下室防水层检查</li>
+                  </ul>
+                </div>
+
+                <div class="check-card">
+                  <div class="card-header">
+                    <span class="card-icon">🏗️</span>
+                    <span>结构安全</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>梁柱裂缝检查</li>
+                    <li>外墙磁砖剥落</li>
+                    <li>楼板承载力评估</li>
+                    <li>地震后结构检查</li>
+                  </ul>
+                </div>
+
+                <div class="check-card">
+                  <div class="card-header">
+                    <span class="card-icon">🔧</span>
+                    <span>机电设备保养</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>空调主机深度保养</li>
+                    <li>给排水系统检查</li>
+                    <li>发电机负载测试</li>
+                    <li>消防泵浦测试</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- 每年检查 -->
+            <div class="frequency-section">
+              <div class="frequency-header">
+                <h3>📅 每年检查</h3>
+                <span class="frequency-badge">Yearly</span>
+              </div>
+              <div class="check-cards">
+                <div class="check-card critical">
+                  <div class="card-header">
+                    <span class="card-icon">🔍</span>
+                    <span>专业检测（必须）</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>建筑物公共安全检查申报</li>
+                    <li>消防设备检修申报</li>
+                    <li>电梯年度检查</li>
+                    <li>防水层专业检测</li>
+                    <li>结构安全鉴定</li>
+                  </ul>
+                </div>
+
+                <div class="check-card">
+                  <div class="card-header">
+                    <span class="card-icon">🎨</span>
+                    <span>外观维护</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>外墙清洗</li>
+                    <li>外墙磁砖全面检查</li>
+                    <li>玻璃帷幕检查</li>
+                    <li>外墙防水重新施作评估</li>
+                  </ul>
+                </div>
+
+                <div class="check-card">
+                  <div class="card-header">
+                    <span class="card-icon">🌿</span>
+                    <span>景观全面更新</span>
+                  </div>
+                  <ul class="card-items">
+                    <li>植栽更换规划</li>
+                    <li>土壤检测与更新</li>
+                    <li>灌溉系统全面检修</li>
+                    <li>排水系统疏通</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- 季节性检查警示 -->
+            <div class="warning-box">
+              <h4>⚠️ 季节性重点检查（台湾气候）</h4>
+              <ul>
+                <li><strong>4-5月（梅雨季前）：</strong>6F空中花园防水层全面检查、排水系统疏通</li>
+                <li><strong>5-9月（台风季）：</strong>每次台风前后务必检查屋顶排水、植栽固定、外墙渗水</li>
+                <li><strong>7-8月（夏季高温）：</strong>空调系统负载检查、防水材料热胀冷缩检查</li>
+                <li><strong>11-2月（冬季）：</strong>管线防冻、植栽防寒、暖气系统检查</li>
+              </ul>
+            </div>
+
+            <!-- 25年老建筑特别提醒 -->
+            <div class="warning-box" style="border-color: #ff5722; background: #ffebee;">
+              <h4 style="color: #c62828;">🔴 25年建筑特别注意事项</h4>
+              <ul style="color: #c62828;">
+                <li><strong>6F空中花园防水：</strong>建议每3-5年全面翻新，不宜只做局部修补</li>
+                <li><strong>管线老化：</strong>给排水管、消防管建议逐步更换</li>
+                <li><strong>电力系统：</strong>配电盘、老旧电线应定期更新</li>
+                <li><strong>外墙磁砖：</strong>25年建筑易有剥落风险，需专业检查</li>
+                <li><strong>结构安全：</strong>建议每5年进行一次结构安全详细评估</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 查看记录标签 -->
+        <div class="main-tab-content" id="view-content">
+          <div style="text-align: center; padding: 40px;">
+            <h3>查看记录功能</h3>
+            <p style="margin-top: 20px; color: #666;">
+              查看功能请使用原有的展示网页<br>
+              或直接打开 Google Sheets 查看完整数据
+            </p>
+            <a
+              href="https://drive.google.com/open?id=1XZCO9lo25mC2fVIlBhgdf6kXWekl2z8cJQ7fRDuGXB4"
+              target="_blank"
+              style="display: inline-block; margin-top: 20px; padding: 12px 24px; background: #4285f4; color: white; text-decoration: none; border-radius: 5px;"
+            >
+              📊 打开 Google Sheets
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentUser = null;
+
+    // 页面加载时检查是否已登录
+    window.onload = function() {
+      const savedUser = localStorage.getItem('userName');
+      if (savedUser) {
+        currentUser = savedUser;
+        showMainScreen();
+      }
+    };
+
+    // 登录
+    function login() {
+      const userName = document.getElementById('userNameInput').value.trim();
+
+      if (!userName) {
+        alert('请输入您的姓名');
+        return;
+      }
+
+      currentUser = userName;
+      localStorage.setItem('userName', userName);
+      showMainScreen();
+    }
+
+    // 显示主界面
+    function showMainScreen() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('mainScreen').style.display = 'block';
+      document.getElementById('displayUserName').textContent = '👤 ' + currentUser;
+    }
+
+    // 登出
+    function logout() {
+      if (confirm('确定要登出吗？')) {
+        currentUser = null;
+        localStorage.removeItem('userName');
+        document.getElementById('loginScreen').style.display = 'flex';
+        document.getElementById('mainScreen').style.display = 'none';
+        document.getElementById('userNameInput').value = '';
+      }
+    }
+
+    // 切换主标签
+    function switchMainTab(tab) {
+      // 更新按钮状态
+      document.querySelectorAll('.main-tab-buttons .main-tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      event.target.classList.add('active');
+
+      // 更新内容显示
+      document.querySelectorAll('.main-tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      document.getElementById(tab + '-content').classList.add('active');
+    }
+
+    // 切换表单类型
+    function switchFormType(type) {
+      document.getElementById('routineBtn').classList.remove('active');
+      document.getElementById('gardenBtn').classList.remove('active');
+
+      if (type === 'routine') {
+        document.getElementById('routineBtn').classList.add('active');
+        document.getElementById('routineForm').style.display = 'block';
+        document.getElementById('gardenForm').style.display = 'none';
+      } else {
+        document.getElementById('gardenBtn').classList.add('active');
+        document.getElementById('routineForm').style.display = 'none';
+        document.getElementById('gardenForm').style.display = 'block';
+      }
+    }
+
+    // 处理检查项目选择变化
+    function handleCheckItemChange() {
+      const select = document.getElementById('routine_checkItem');
+      const customGroup = document.getElementById('customCheckItemGroup');
+      const customInput = document.getElementById('routine_customCheckItem');
+
+      if (select.value === '自订') {
+        customGroup.style.display = 'block';
+        customInput.required = true;
+      } else {
+        customGroup.style.display = 'none';
+        customInput.required = false;
+        customInput.value = '';
+      }
+    }
+
+    // 提交例行检点
+    function submitRoutineInspection() {
+      // 获取检查项目（如果选择"自订"，则读取自订输入框的值）
+      let checkItem = document.getElementById('routine_checkItem').value;
+      if (checkItem === '自订') {
+        checkItem = document.getElementById('routine_customCheckItem').value.trim();
+      }
+
+      const data = {
+        type: 'routine',
+        userName: currentUser,
+        area: document.getElementById('routine_area').value,
+        checkItem: checkItem,
+        result: document.getElementById('routine_result').value,
+        description: document.getElementById('routine_description').value,
+        photoLink: document.getElementById('routine_photoLink').value
+      };
+
+      // 验证必填字段
+      if (!data.area || !data.checkItem || !data.result) {
+        showMessage('请填写所有必填字段', 'error');
+        return;
+      }
+
+      // 提交数据
+      submitData(data, '例行检点');
+    }
+
+    // 提交植栽维护
+    function submitGardenMaintenance() {
+      const data = {
+        type: 'garden',
+        userName: currentUser,
+        area: document.getElementById('garden_area').value,
+        maintenanceType: document.getElementById('garden_type').value,
+        drainageStatus: document.getElementById('garden_drainage').value,
+        waterproofStatus: document.getElementById('garden_waterproof').value,
+        irrigationStatus: document.getElementById('garden_irrigation').value,
+        plantHealth: document.getElementById('garden_health').value,
+        treeSupport: document.getElementById('garden_support').value,
+        photoLink: document.getElementById('garden_photoLink').value
+      };
+
+      // 验证必填字段
+      if (!data.area || !data.maintenanceType || !data.drainageStatus ||
+          !data.waterproofStatus || !data.irrigationStatus ||
+          !data.plantHealth || !data.treeSupport) {
+        showMessage('请填写所有必填字段', 'error');
+        return;
+      }
+
+      submitData(data, '植栽维护');
+    }
+
+    // 提交数据到后端
+    function submitData(data, formName) {
+      const btn = event.target;
+      btn.disabled = true;
+      btn.textContent = '提交中...';
+
+      // 使用 Google Apps Script 的 API
+      google.script.run
+        .withSuccessHandler(function(result) {
+          btn.disabled = false;
+          btn.textContent = '✓ 提交' + formName;
+
+          if (result && result.success) {
+            showMessage('✓ ' + result.message, 'success');
+            clearForm(data.type);
+          } else {
+            showMessage('✗ ' + (result.message || '提交失败'), 'error');
+          }
+        })
+        .withFailureHandler(function(error) {
+          btn.disabled = false;
+          btn.textContent = '✓ 提交' + formName;
+          showMessage('✗ 提交失败: ' + error, 'error');
+        })
+        .submitFormData(data);
+    }
+
+    // 显示消息
+    function showMessage(message, type) {
+      const msgDiv = document.getElementById('message');
+      msgDiv.textContent = message;
+      msgDiv.className = 'message ' + type + ' show';
+
+      // 3秒后自动隐藏
+      setTimeout(() => {
+        msgDiv.classList.remove('show');
+      }, 3000);
+    }
+
+    // 清空表单
+    function clearForm(type) {
+      if (type === 'routine') {
+        document.getElementById('routine_area').value = '';
+        document.getElementById('routine_checkItem').value = '';
+        document.getElementById('routine_customCheckItem').value = '';
+        document.getElementById('customCheckItemGroup').style.display = 'none';
+        document.getElementById('routine_result').value = '';
+        document.getElementById('routine_description').value = '';
+        document.getElementById('routine_photoLink').value = '';
+      } else if (type === 'garden') {
+        document.getElementById('garden_area').value = '';
+        document.getElementById('garden_type').value = '';
+        document.getElementById('garden_drainage').value = '';
+        document.getElementById('garden_waterproof').value = '';
+        document.getElementById('garden_irrigation').value = '';
+        document.getElementById('garden_health').value = '';
+        document.getElementById('garden_support').value = '';
+        document.getElementById('garden_photoLink').value = '';
+      }
+    }
+  </script>
+</body>
+</html>
